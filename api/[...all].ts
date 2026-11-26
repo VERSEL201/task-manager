@@ -40,6 +40,15 @@ function mapRow(row: Row) {
   };
 }
 
+function errBody(error: any) {
+  return {
+    message: error?.message || '未知错误',
+    code: error?.code,
+    hint: error?.hint,
+    details: error?.details,
+  };
+}
+
 function readBody(req: any): any {
   if (!req.body) return {};
   if (typeof req.body === 'string') {
@@ -87,7 +96,7 @@ export default async function handler(req: any, res: any) {
 
       const { data, error } = await request;
       if (error) {
-        send(res, 500, { message: '查询任务列表失败' });
+        send(res, 500, { message: '查询任务列表失败', ...errBody(error) });
         return;
       }
       send(res, 200, { items: ((data ?? []) as Row[]).map(mapRow) });
@@ -115,7 +124,7 @@ export default async function handler(req: any, res: any) {
         .single();
 
       if (error) {
-        send(res, 500, { message: '创建任务失败' });
+        send(res, 500, { message: '创建任务失败', ...errBody(error) });
         return;
       }
       send(res, 201, mapRow(data as Row));
@@ -166,7 +175,7 @@ export default async function handler(req: any, res: any) {
           .eq('id', numericId)
           .maybeSingle();
         if (error) {
-          send(res, 500, { message: '查询任务失败' });
+          send(res, 500, { message: '查询任务失败', ...errBody(error) });
           return;
         }
         if (!data) {
@@ -185,7 +194,7 @@ export default async function handler(req: any, res: any) {
         .maybeSingle();
 
       if (error) {
-        send(res, 500, { message: '更新任务失败' });
+        send(res, 500, { message: '更新任务失败', ...errBody(error) });
         return;
       }
       if (!data) {
@@ -204,7 +213,7 @@ export default async function handler(req: any, res: any) {
         .select(COLUMNS);
 
       if (error) {
-        send(res, 500, { message: '删除任务失败' });
+        send(res, 500, { message: '删除任务失败', ...errBody(error) });
         return;
       }
       if (!(data ?? []).length) {
